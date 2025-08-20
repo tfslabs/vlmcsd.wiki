@@ -2,9 +2,9 @@
 
 ## Environment requirements
 
-### Git Repository
+### Git repo
 
-To clone this Git Repo, use this command
+To clone the repo, run, use this command
 
 ```bash
 git clone https://github.com/tfslabs/vlmcsd.git
@@ -57,7 +57,7 @@ make help
 
 ### With Docker container
 
-To build, `Dockerfile` are provided in the `.docker` folder. Note that the multi-arch may need to include `--platform`. Currently, `vlmcsd` supports these following architecture
+To build, `Dockerfile` are provided in the `.docker` folder. Note that the multi-arch may need to include `--platform`. Currently, `vlmcsd` supports these following architecture(s)
 
 * `linux/amd64`
 * `linux/arm64/v8`
@@ -71,13 +71,13 @@ For example, the command below supports building `vlmcsd` for Linux running on A
 docker build --platform linux/amd64 -f .docker/Dockerfile -t theflightsims/vlmcsd:linux-amd64 .
 ```
 
-For building with multiple architecture, there are `.docker/quick_build.sh` (for Linux) and `.docker/quick_build.cmd` (for Windows).
+For building with multiple architecture(s), there are `.docker/quick_build.sh` (for Linux) and `.docker/quick_build.cmd` (for Windows).
 
 ### With Visual Studio
 
 In the `VisualStudio` folder, there are some built-in projects.
 
-However, since this project is a part of [Windows Server Management Tool](https://github.com/TheFlightSims/windowsserver-mgmttools), you may need to clone the whole repository, before using Visual Studio, because the full Visual Studio Solution are already configured with valid build configurations.
+However, since this project is a part of [Windows Server Management Tool](https://github.com/TheFlightSims/windowsserver-mgmttools), you may need to clone the whole repo, before using Visual Studio, because the full Visual Studio Solution are already configured with valid build configurations.
 
 ### Manage database
 

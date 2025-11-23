@@ -180,18 +180,9 @@ Advanced options:
 Normally, the recommendation for the daemon service is ...
 
 ```bash
-vlmcsd -P 1688 -H 26100 -C 1033 -T0 -e -v -D
+vlmcsd -P 1688 -H 26100 -C 1033 -l /tmp/vlmcsd.log -T1 -v -D
 ```
 
-... which means
-
-* `-P 1688` - It exposes the port 1688 of TCP (default port of KMS).
-* `-H 26100` - Host build is 26100. You can alter this to your current latest build number.
-* `-C 1033` - The locale language is English (US)
-* `-T0` - Do not check the current time. It is for the validation
-* `-e` - Logging to `stdout`. Useful to check logging on Docker or on `systemd`
-* `-v` - Verbose logging
-* `-D` - Running in foreground
 
 ## Configuring Volume License Management Service in your network
 

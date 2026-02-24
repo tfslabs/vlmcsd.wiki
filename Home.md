@@ -27,7 +27,7 @@ It is the replacement (or the solution for Linux) of [Key Management Services on
 | [HarukaMa](https://github.com/HarukaMa) | Contributor of VLMCSD |
 | Nang | Contributor of VLMCSD database |
 | [shiroinekotfs](https://github.com/shiroinekotfs) | Contributor of VLMCSD and VLMCSD Database |
-| [anhvlt-2k6](https://github.com/anhvlt-2k6) | Contributor of VLMCSD and VLMCSD Database |
+| [anhvlttfs](https://github.com/anhvlt-2k6) | Contributor of VLMCSD and VLMCSD Database |
 
 ## Deploy Volume License Management Service
 

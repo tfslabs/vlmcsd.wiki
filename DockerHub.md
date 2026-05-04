@@ -1,5 +1,6 @@
 # Volume License Management Service
 
+[![Build Docker image (all architectures)](https://github.com/tfslabs/vlmcsd/actions/workflows/docker.yml/badge.svg)](https://github.com/tfslabs/vlmcsd/actions/workflows/docker.yml)
 ![Docker Tracker](https://img.shields.io/docker/pulls/theflightsims/vlmcsd)
 
 **Volume License Management Service** is a free, open-source software to provide a volume-activation for Windows and Office products.
@@ -10,25 +11,34 @@ It is the replacement (or the solution for Linux) of [Key Management Services on
 
 ## Deploy Volume License Management Service on Docker
 
-On a system having too many applications running, using Docker is the better way to deploy, maintain, and retire Volume License Management Service
+On a system having too many applications running, using Docker is the better way to deploy, maintain, and retire Volume License Management Service. Containerized `vlmcsd` for Linux are available on [Docker Hub](https://hub.docker.com/r/theflightsims/vlmcsd).
 
-Containerized `vlmcsd` for Linux are available on [Docker Hub](https://hub.docker.com/r/theflightsims/vlmcsd). By default, the container will expose port 1688. Containerized images are available for **supporting architectures**. You can try these available architectures by using following command lines
+By default, the container will expose **port 1688**.
+
+### With `docker run`
 
 ```bash
-# AMD64
-docker run -p 1688:1688 theflightsims/vlmcsd:linux-amd64
+docker run -p 1688:1688 theflightsims/vlmcsd:latest
+```
 
-# ARM64
-docker run -p 1688:1688 theflightsims/vlmcsd:linux-arm64v8
+### With `docker compose`
 
-# PPC64LE
-docker run -p 1688:1688 theflightsims/vlmcsd:linux-ppc64le
+You can try download the **sample** Docker compose file to start the VLMCSD [here](https://github.com/tfslabs/vlmcsd/blob/master/.docker/docker-compose.yml), or copy the composing file below
 
-# S390X
-docker run -p 1688:1688 theflightsims/vlmcsd:linux-s390x
-
-# RISCv64
-docker run -p 1688:1688 theflightsims/vlmcsd:linux-riscv64
+```yaml
+name: vlmcsd
+services:
+  main-instance:
+    ports:
+      - 1688:1688
+    healthcheck:
+      test: nc -z 127.0.0.1 1688
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    restart: always
+    image: theflightsims/vlmcsd:latest
 ```
 
 ## Configuring Volume License Management Service in your network

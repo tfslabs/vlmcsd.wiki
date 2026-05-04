@@ -1,7 +1,3 @@
-> ⚠️
->
-> Since version 2410, we no longer update the VLMCSD on Floppy disk. Instead, we encourage people to move to Docker container - which is more reliable, and easier to deploy and manage.
-
 # Volume License Management Service
 
 [![CodeQL Advanced](https://github.com/tfslabs/vlmcsd/actions/workflows/codeql.yml/badge.svg)](https://github.com/tfslabs/vlmcsd/actions/workflows/codeql.yml)
@@ -33,58 +29,65 @@ It is the replacement (or the solution for Linux) of [Key Management Services on
 
 ### One-click install for `systemd`
 
-> :warning: Note
+> :warning:
 >
 > Only available when you have installed `gcc`, `git`, `glibc`, and `make` in your system.
->
-> On Ubuntu/Debian, you can try `apt install -y gcc git make`
 
 ```bash
 curl -sSL https://raw.githubusercontent.com/tfslabs/vlmcsd/refs/heads/master/.systemd/install.sh | sudo bash
 ```
 
-### Use VLMCSD on Docker
+### Deploy Volume License Management Service on Docker
 
-On a system having too many applications running, using Docker is the better way to deploy, maintain, and retire Volume License Management Service
+On a system having too many applications running, using Docker is the better way to deploy, maintain, and retire Volume License Management Service. Containerized `vlmcsd` for Linux are available on [Docker Hub](https://hub.docker.com/r/theflightsims/vlmcsd).
 
-Containerized `vlmcsd` for Linux are available on [Docker Hub](https://hub.docker.com/r/theflightsims/vlmcsd). By default, the container will expose port 1688. Containerized images are available for **supporting architectures**. You can try these available architectures by using following command lines
+By default, the container will expose **port 1688**.
+
+#### With `docker run`
 
 ```bash
-# AMD64
-docker run -p 1688:1688 theflightsims/vlmcsd:linux-amd64
+docker run -p 1688:1688 theflightsims/vlmcsd:latest
+```
 
-# ARM64
-docker run -p 1688:1688 theflightsims/vlmcsd:linux-arm64v8
+#### With `docker compose`
 
-# PPC64LE
-docker run -p 1688:1688 theflightsims/vlmcsd:linux-ppc64le
+You can try download the **sample** Docker compose file to start the VLMCSD [here](https://github.com/tfslabs/vlmcsd/blob/master/.docker/docker-compose.yml), or copy the composing file below
 
-# S390X
-docker run -p 1688:1688 theflightsims/vlmcsd:linux-s390x
-
-# RISCv64
-docker run -p 1688:1688 theflightsims/vlmcsd:linux-riscv64
+```yaml
+name: vlmcsd
+services:
+  main-instance:
+    ports:
+      - 1688:1688
+    healthcheck:
+      test: nc -z 127.0.0.1 1688
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    restart: always
+    image: theflightsims/vlmcsd:latest
 ```
 
 ### Advanced deployment with command line
 
 If you want to deploy by yourself, you can try advanced arguments with `vlmcsd` (Volume License Management Service DAEMON)
 
-```bash
+```
 $ ./vlmcsd -h
 Volume License Management Service DAEMON (vlmcsd)
-Build Date: Aug 19 2025
+Build Date: May  4 2026
 
 Usage:
-        ./vlmcsd [Options]
+        bin/vlmcsd [Options]
 
 Available options:
  -u <user>              set uid to <user>
  -g <group>             set gid to <group>
  -a <csvlk>=<epid>      Use an ePID value for a set of CSVLK. ePID is known as the ID of the activation client, while the CSVLK is the key for KMS activation
  -r (0|1|2)             Set randomization level of the ePIDs (default is "0")
-                                "0" stands for no randomization, which also means VLMCSD will use the default ePID that is built-in. It is useful for emulating/replicating real KMS servers
-                                "1" stands for randomization of each KMS request, but it also poses a risk of being detected non-genuine KMS Server, causing clients to fail to be activated
+                                "0" stands for no randomization, which also means VLMCSD will use the default ePID that is built-in
+                                "1" stands for randomization of each KMS request, but it also poses a risk of being detected non-genuine KMS Server
                                 "2" is as same as the "1" option, but only for debugging
  -C <LCID>              Use fixed Windows Language Code Identifier in random ePIDs
                                 See https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-lcid/a9eac961-e77d-41a6-90a5-ce1a8b0cdb9c for correct LCIDs
@@ -114,36 +117,38 @@ Available options:
  -c (0|1)               Disable (0)/Enable (1) client time checking
                                 If the client time is different than 4 hours compare to the KMS Host, the host will deny the activation (default 0)
                                 Note: It is recommended that the VLMCSD has a reliable time service (e.g. sync the time with time.windows.com)
- -M (0|1)               Disable (0)/Enable (1) maintaining clients (default 0)
+ -M (0|1)               Disable (default, 0)/Enable (1) maintaining clients
                                 Note: Enabling this service is not recommended, except you have to do so to prevent the activation failling
                                 It is because the VLMCSD can only keep maximum of 16777215 clients. If that number exceed, VLMCSD will no longer accept any new connect, nor activation requests
- -E (0|1)               Disable (0)/Enable (1) starting VLMCSD with empty client list (Default 0)
+ -E (0|1)               Disable (default, 0)/Enable (1) starting VLMCSD with empty client list
                                 Note: It is recommended to keep the default, because Office will not activate unless your KMS Host has at least 5 active clients.
                                 See more: https://learn.microsoft.com/en-us/office/troubleshoot/administration/0xc004f038-computer-not-activate
  -t <seconds>           Disconnect client after an amount of time of inactivity (default 30)
- -d                     Disconnect each client after processing one activation request.
- -k                     Do not disconnect clients after processing an activation request (default if "-d" defined in external VLMCSD configuration file).
- -N (0|1)               Disable (0)/Enable (default, 1) NDR64. Only useful when on Windows Vista/7 32-bit, where enabling NDR64 will make VLMCSD by running higher Windows build number.
- -B (0|1)               Disable (0)/Enable (1) bind time feature negotiation in RPC protocol.
- -p <file>              Create pid file filename. This is used by standard init scripts (typically found in "/etc/init.d").
- -i <file>              Use external VLMCSD configuration file. Default name of that file is "vlmcsd.ini".
- -j <file>              Use external VLMCSD ePID database. Default name of that file is "vlmcsd.kmd".
- -R <interval>          Renew activation every <interval> (default 1w).
- -A <interval>          Retry activation every <interval>, if the previous activation/reactivation is failed (default 2h).
- -l <file>              Writes VLMCSD log into a file. Note: Make sure you have read+write access to that file.
- -T0, -T1               Disable (0)/Enable logging client connection with time and date (default 1).
- -v                     Allow logging verbose.
- -q                     Don't allow log verbose (default).
+ -d                     Disconnect each client after processing one activation request
+ -k                     Do not disconnect clients after processing an activation request (default if "-d" defined in external VLMCSD configuration file)
+ -N (0|1)               Disable (0)/Enable (default, 1) NDR64. Only useful when on Windows Vista/7 32-bit, where enabling NDR64 will make VLMCSD by running higher Windows build number
+ -B (0|1)               Disable (0)/Enable (1) bind time feature negotiation in RPC protocol
+ -p <file>              Create pid file filename. This is used by standard init scripts (typically found in "/etc/init.d")
+ -i <file>              Use external VLMCSD configuration file. Default name of that file is "vlmcsd.ini"
+ -j <file>              Use external VLMCSD ePID database. Default name of that file is "vlmcsd.kmd"
+ -R <interval>          Renew activation every <interval> (default 1w)
+ -A <interval>          Retry activation every <interval>, if the previous activation/reactivation is failed (default 2h)
+ -l <file>              Writes VLMCSD log into a file. Note: Make sure you have rw access to that file
+ -T0, -T1               Disable (0)/Enable (default, 1) logging client connection with time and date
+ -X                     Allow running in Privacy Mode (hide detail of incoming and response requests)
+ -w                     Display total KMS requests
+ -v                     Allow logging verbose
+ -q                     Don't allow log verbose (default)
  -V                     Display version information and exit
 ```
 
 However, your configuration may need to be verified before implement in practical. To do it, you can use `vlmcs` (Volume License Management Service - Client Emulator)
 
-```bash
+```
 $ ./vlmcs -l
 Volume License Management Service - Client Emulator
-Build Date: Aug 19 2025
-Usage: ./vlmcs [<Host>:<port> | <FQDN>:<port> ] [Advanced Options]
+Build Date: May  4 2026
+Usage: bin/vlmcs [<Host>:<port> | <FQDN>:<port> ] [Advanced Options]
 
 Basic Operation:
   <host>:       Host name of the KMS to use. Blank means leaving the default local hosting
@@ -152,7 +157,7 @@ Basic Operation:
 
 Advanced options:
   -v:           Verbose logging
-  -l:           Using available Application ID, which can be shown in "./vlmcs -x"
+  -l:           Using available Application ID, which can be shown in "bin/vlmcs -x"
   -4:           Force KMS V4 protocol
   -5:           Force KMS V5 protocol
   -6:           Force KMS V6 protocol
@@ -181,13 +186,6 @@ Advanced options:
   -P:           Ignore priority and weight in DNS SRV records
   -p:           Don't use multiplexed RPC bind
 ```
-
-Normally, the recommendation for the daemon service is ...
-
-```bash
-vlmcsd -P 1688 -H 26100 -C 1033 -l /tmp/vlmcsd.log -T1 -v -D
-```
-
 
 ## Configuring Volume License Management Service in your network
 
